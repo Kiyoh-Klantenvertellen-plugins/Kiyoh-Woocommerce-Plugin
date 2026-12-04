@@ -67,7 +67,7 @@ if (!defined('KIYOH_WOOCOMMERCE_PLUGIN_URL')) {
 }
 
 if (!defined('KIYOH_WOOCOMMERCE_VERSION')) {
-    define('KIYOH_WOOCOMMERCE_VERSION', '1.4.6');
+    define('KIYOH_WOOCOMMERCE_VERSION', '1.4.7');
 }
 
 if (!defined('DAY_IN_SECONDS')) {

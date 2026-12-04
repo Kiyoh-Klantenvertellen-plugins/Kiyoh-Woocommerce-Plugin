@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.7
+
+### Fixed
+- **Product review sync (KP-191):** Rating sync (hourly, daily, and Sync ratings now) starts with `GET /v1/publication/product?updatedSince=...`, then fetches reviews per product with `productCode` (or `clusterId`). Location-wide review calls without that filter are no longer used, so incremental sync no longer aborts.
+- **Immediate invitations (KP-192):** An order that already has a sent or scheduled invitation is not invited again when it returns to a trigger status such as Completed.
+
 ## v1.4.6
 
 ### Fixed

@@ -4,7 +4,7 @@ Tags: woocommerce, reviews, kiyoh, klantenvertellen
 Requires at least: 5.8
 Tested up to: 7.1.3
 Requires PHP: 8.2
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -36,6 +36,10 @@ Compatible with High-Performance Order Storage and the Cart and Checkout blocks.
 * Deactivate keeps that data and stops scheduled jobs. Delete removes options, tables, cron, and transients, and revokes the shop at Kiyoh-Connect.
 
 == Changelog ==
+
+= 1.4.7 =
+* Product review sync starts with GET /v1/publication/product?updatedSince=..., then fetches reviews per productCode so incremental sync no longer aborts (KP-191).
+* Immediate invitations are not sent again when an order already has a sent or scheduled invitation (KP-192).
 
 = 1.4.6 =
 * Shop reviews: optional location review display via shortcode, widget, and block (off by default). Cached Publication API fetch. Stars round to the nearest half; review text comes from reviewContent (KP-174).
