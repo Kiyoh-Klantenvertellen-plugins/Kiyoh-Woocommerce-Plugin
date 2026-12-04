@@ -76,6 +76,11 @@ class Kiyoh_Invitation_Manager {
             error_log("Kiyoh Invitation: Preferred send time is enabled but empty or invalid — order {$order_id} uses the existing day-delay API call");
         }
 
+        if (self::has_pending_or_sent_invitation($order_id)) {
+            error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — skipping immediate send");
+            return;
+        }
+
         $this->process_order_invitations($order);
     }
 
@@ -999,7 +1004,7 @@ class Kiyoh_Invitation_Manager {
     private function schedule_order_invitation($order) {
         $order_id = $order->get_id();
 
-        if ($this->has_pending_or_sent_invitation($order_id)) {
+        if (self::has_pending_or_sent_invitation($order_id)) {
             error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — not scheduling another");
             return;
         }
@@ -1010,7 +1015,7 @@ class Kiyoh_Invitation_Manager {
         }
 
         try {
-            if ($this->has_pending_or_sent_invitation($order_id)) {
+            if (self::has_pending_or_sent_invitation($order_id)) {
                 error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — not scheduling another");
                 return;
             }
@@ -1482,7 +1487,7 @@ class Kiyoh_Invitation_Manager {
      * @param int $order_id
      * @return bool
      */
-    private function has_pending_or_sent_invitation($order_id) {
+    public static function has_pending_or_sent_invitation($order_id) {
         global $wpdb;
 
         $table = $wpdb->prefix . 'kiyoh_invitations';

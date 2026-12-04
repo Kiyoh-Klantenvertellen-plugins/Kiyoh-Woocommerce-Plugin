@@ -542,22 +542,9 @@ class Kiyoh_Rating_Manager {
         $sync_started_utc = gmdate('Y-m-d\TH:i:s.000\Z');
         $updated_since = $full || $since === '' ? self::FULL_SYNC_SINCE : $since;
 
-        // Reviews appear on /review/external immediately. Official averageRating /
-        // numberReviews often stay 0 until Kiyoh's aggregates catch up, so we
-        // compute from the reviews array when those fields are still empty.
-        // Either fetch failing must stop the sync before last_sync_utc moves.
-        $review_query = $full ? array() : array('updated_since' => $updated_since);
-        $review_response = $client->get_reviews($review_query);
-        if (!$review_response->is_success()) {
-            if ($full && !$this->response_is_auth_failure($review_response)) {
-                error_log('Kiyoh Rating Sync: Location-wide review fetch skipped: ' . $this->publication_fetch_error($review_response));
-            } else {
-                return $this->abort_sync_results($results, $review_response);
-            }
-        } else {
-            $this->apply_publication_payload($review_response->get_data(), $results);
-        }
-
+        // List changed products first (/publication/product?updatedSince=), then
+        // fetch /review/external per productCode (or clusterId). Location-wide
+        // review calls without those filters are rejected by the publication API.
         $update_response = $client->get_updated_products($updated_since);
         if (!$update_response->is_success()) {
             return $this->abort_sync_results($results, $update_response);
@@ -792,19 +779,6 @@ class Kiyoh_Rating_Manager {
         $job['requested_since'] = $updated_since;
 
         $hydrate_queue = array();
-
-        $review_query = $full ? array() : array('updated_since' => $updated_since);
-        $review_response = $client->get_reviews($review_query);
-        if (!$review_response->is_success()) {
-            if ($full && !$this->response_is_auth_failure($review_response)) {
-                error_log('Kiyoh Rating Sync: Location-wide review fetch skipped: ' . $this->publication_fetch_error($review_response));
-            } else {
-                $this->fail_job_fetch($job, $review_response);
-                return;
-            }
-        } else {
-            $this->apply_publication_payload($review_response->get_data(), $results);
-        }
 
         $update_response = $client->get_updated_products($updated_since);
         if (!$update_response->is_success()) {
