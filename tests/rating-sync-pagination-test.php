@@ -347,8 +347,6 @@ kiyoh_reset_shop();
 $GLOBALS['kiyoh_test_skus'] = array('SKU-PAGE-2');
 kiyoh_script_http(array(
     kiyoh_http(401, array('message' => 'Unauthorized')),
-    kiyoh_http(401, array('message' => 'Unauthorized')),
-    kiyoh_http(401, array('message' => 'Unauthorized')),
 ));
 $before_auth = get_option('kiyoh_ratings_sync_state');
 $auth_status = kiyoh_run_full_sync();
@@ -360,11 +358,6 @@ expect_same($before_auth, get_option('kiyoh_ratings_sync_state'), 'last_sync_utc
 
 $GLOBALS['kiyoh_test_skus'] = array();
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array(array(
-        'reviewId' => 'r-later',
-        'productCode' => 'SKU-1',
-        'rating' => 8,
-    )))),
     kiyoh_http(200, array('clusters' => array())),
 ));
 $recovered = kiyoh_run_full_sync();
@@ -375,7 +368,6 @@ expect_true(!empty($recovered_state['last_result']['success']), 'the successful 
 
 kiyoh_reset_shop();
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array())),
     kiyoh_http(200, kiyoh_cluster_page(100)),
     kiyoh_http(500, array('message' => 'publication page failed')),
 ));
@@ -402,7 +394,6 @@ $wp_options['kiyoh_woocommerce_settings'] = $new_settings;
 
 kiyoh_reset_shop();
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array())),
     kiyoh_http(200, array('clusters' => array())),
 ));
 $before_empty = get_option('kiyoh_ratings_sync_state');
@@ -415,7 +406,6 @@ expect_true(!empty($empty_state['last_result']['success']), 'an empty successful
 kiyoh_reset_shop();
 $GLOBALS['kiyoh_test_skus'] = array('SKU-KNOWN');
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array())),
     kiyoh_http(200, array('clusters' => array())),
     kiyoh_http(200, array('reviews' => array())),
 ));
@@ -427,7 +417,6 @@ expect_true(get_option('kiyoh_ratings_sync_state')['last_sync_utc'] !== $before_
 kiyoh_reset_shop();
 $GLOBALS['kiyoh_test_skus'] = array('SKU-KNOWN');
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array())),
     kiyoh_http(200, array('clusters' => array())),
     kiyoh_http(404, array('message' => 'not found')),
 ));
@@ -437,7 +426,6 @@ expect_same('completed', $missing_product['status'], 'a per-product 404 does not
 kiyoh_reset_shop();
 $GLOBALS['kiyoh_test_skus'] = array('SKU-KNOWN');
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array())),
     kiyoh_http(200, array('clusters' => array())),
     kiyoh_http(401, array('message' => 'Unauthorized')),
 ));
@@ -455,11 +443,6 @@ $wp_options['kiyoh_ratings_sync_job'] = array(
     'updated_at' => time() - 120,
 );
 kiyoh_script_http(array(
-    kiyoh_http(200, array('reviews' => array(array(
-        'reviewId' => 'stale-reset',
-        'productCode' => 'SKU-STALE',
-        'rating' => 8,
-    )))),
     kiyoh_http(200, array('clusters' => array())),
 ));
 $stale_manager = new Kiyoh_Rating_Manager();
@@ -473,14 +456,15 @@ expect_same('completed', $stale_status['status'], 'a fresh manual full sync comp
 kiyoh_reset_shop();
 $GLOBALS['kiyoh_test_skus'] = array('SKU-FALLBACK');
 kiyoh_script_http(array(
-    kiyoh_http(400, array('message' => 'bad request', 'errorCode' => 'INVALID_PRODUCT_REVIEW_REQUEST')),
     kiyoh_http(200, array('clusters' => array())),
     kiyoh_http(200, array('reviews' => array())),
 ));
 $fallback_manager = new Kiyoh_Rating_Manager();
 $fallback_manager->queue_full_sync();
 $fallback_status = $fallback_manager->process_job_chunk();
-expect_same('completed', $fallback_status['status'], 'a non-auth location-wide review error does not stop a full sync');
+expect_same('completed', $fallback_status['status'], 'full sync completes via updated-products then per-SKU reviews');
+expect_true(strpos($GLOBALS['kiyoh_http_seen'][0], '/v1/publication/product?') !== false, 'sync starts with updated products, not location-wide reviews');
+expect_true(strpos($GLOBALS['kiyoh_http_seen'][1], 'productCode=') !== false, 'catalog fallback fetches reviews per productCode');
 
 if ($failures > 0) {
     fwrite(STDERR, "{$failures} failed\n");
