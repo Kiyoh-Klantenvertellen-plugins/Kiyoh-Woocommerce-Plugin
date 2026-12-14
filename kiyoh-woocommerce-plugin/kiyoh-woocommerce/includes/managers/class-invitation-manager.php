@@ -76,8 +76,8 @@ class Kiyoh_Invitation_Manager {
             error_log("Kiyoh Invitation: Preferred send time is enabled but empty or invalid — order {$order_id} uses the existing day-delay API call");
         }
 
-        if (self::has_pending_or_sent_invitation($order_id)) {
-            error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — skipping immediate send");
+        if (self::has_invitation_attempt($order_id)) {
+            error_log("Kiyoh Invitation: Order {$order_id} already has an invitation attempt (sent, scheduled, retry pending or failed) — skipping immediate send");
             return;
         }
 
@@ -1004,8 +1004,8 @@ class Kiyoh_Invitation_Manager {
     private function schedule_order_invitation($order) {
         $order_id = $order->get_id();
 
-        if (self::has_pending_or_sent_invitation($order_id)) {
-            error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — not scheduling another");
+        if (self::has_invitation_attempt($order_id)) {
+            error_log("Kiyoh Invitation: Order {$order_id} already has an invitation attempt — not scheduling another");
             return;
         }
 
@@ -1015,8 +1015,8 @@ class Kiyoh_Invitation_Manager {
         }
 
         try {
-            if (self::has_pending_or_sent_invitation($order_id)) {
-                error_log("Kiyoh Invitation: Order {$order_id} already has a sent or scheduled invitation — not scheduling another");
+            if (self::has_invitation_attempt($order_id)) {
+                error_log("Kiyoh Invitation: Order {$order_id} already has an invitation attempt — not scheduling another");
                 return;
             }
 
@@ -1493,6 +1493,31 @@ class Kiyoh_Invitation_Manager {
         $table = $wpdb->prefix . 'kiyoh_invitations';
         $found = $wpdb->get_var($wpdb->prepare(
             "SELECT id FROM {$table} WHERE order_id = %d AND status IN ('sent', 'scheduled', 'sending') LIMIT 1",
+            $order_id
+        ));
+
+        return !empty($found);
+    }
+
+    /**
+     * True when the order already went through the invite flow. Order status
+     * hooks use this so a later status change does not POST again:
+     * - sent / scheduled / sending: already invited or queued.
+     * - error: a retryable failure; the hourly retry cron owns the resend.
+     * - failed_final: a permanent rejection (for example MAIL_LIMIT_EXCEED or
+     *   REVIEW_EMAIL_OPT_OUT); sending it again only repeats the rejection.
+     * "skipped" is left out so an order that was ineligible (for example
+     * cancelled) can still be invited when it later completes.
+     *
+     * @param int $order_id
+     * @return bool
+     */
+    public static function has_invitation_attempt($order_id) {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'kiyoh_invitations';
+        $found = $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM {$table} WHERE order_id = %d AND status IN ('sent', 'scheduled', 'sending', 'error', 'failed_final') LIMIT 1",
             $order_id
         ));
 
