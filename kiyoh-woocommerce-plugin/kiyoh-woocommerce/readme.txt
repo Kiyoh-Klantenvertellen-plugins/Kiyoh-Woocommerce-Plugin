@@ -4,7 +4,7 @@ Tags: woocommerce, reviews, kiyoh, klantenvertellen
 Requires at least: 5.8
 Tested up to: 7.1.3
 Requires PHP: 8.2
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -36,6 +36,9 @@ Compatible with High-Performance Order Storage and the Cart and Checkout blocks.
 * Deactivate keeps that data and stops scheduled jobs. Delete removes options, tables, cron, and transients, and revokes the shop at Kiyoh-Connect.
 
 == Changelog ==
+
+= 1.4.8 =
+* Order status changes no longer re-send an invitation for an order that already failed. Retryable failures are resent by the hourly retry only; permanent rejections such as MAIL_LIMIT_EXCEED or an opted-out email are not sent again.
 
 = 1.4.7 =
 * Product review sync starts with GET /v1/publication/product?updatedSince=..., then fetches reviews per productCode so incremental sync no longer aborts (KP-191).

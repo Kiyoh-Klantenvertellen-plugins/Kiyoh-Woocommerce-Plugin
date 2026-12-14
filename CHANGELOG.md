@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.8
+
+### Fixed
+- **Repeated invites for failed orders:** The order status hooks (immediate and preferred send time) now skip an order that already has an invitation row with status `error` or `failed_final`, not only `sent`/`scheduled`/`sending`. Before, every later status change (for example an ERP or fulfilment sync re-saving orders every hour) POSTed `/v1/invite/external` again and inserted a new row with a fresh retry budget, so a shop at its monthly invitation limit sent the same rejected invites every hour (`MAIL_LIMIT_EXCEED`). Retryable failures are still resent by the hourly retry cron; permanent rejections are not sent again.
+
 ## v1.4.7
 
 ### Fixed
