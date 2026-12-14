@@ -770,7 +770,7 @@ class Kiyoh_Invitation_Manager {
 
     private function get_invitation_type() {
         return isset($this->settings['invitations']['invitation_type']) ? 
-               $this->settings['invitations']['invitation_type'] : 'shop_and_product';
+               $this->settings['invitations']['invitation_type'] : 'shop_only';
     }
 
     private function get_max_products() {

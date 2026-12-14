@@ -296,13 +296,13 @@ class Kiyoh_Admin {
             'kiyoh_invitation_section',
             array(
                 'name' => 'kiyoh_woocommerce_settings[invitations][invitation_type]',
-                'value' => $this->get_option('invitations', 'invitation_type', 'shop_and_product'),
+                'value' => $this->get_option('invitations', 'invitation_type', 'shop_only'),
                 'options' => array(
-                    'shop_and_product' => __('Shop + Product Reviews', 'kiyoh-woocommerce'),
                     'shop_only' => __('Shop Reviews Only', 'kiyoh-woocommerce'),
+                    'shop_and_product' => __('Shop + Product Reviews', 'kiyoh-woocommerce'),
                     'product_only' => __('Product Reviews Only', 'kiyoh-woocommerce')
                 ),
-                'description' => __('Choose what type of reviews to request in invitations', 'kiyoh-woocommerce')
+                'description' => __('Choose what type of reviews to request in invitations. Shop + Product and Product Reviews require the product reviews package on your Kiyoh account.', 'kiyoh-woocommerce')
             )
         );
 
