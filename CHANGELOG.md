@@ -5,6 +5,9 @@
 ### Fixed
 - **Repeated invites for failed orders:** The order status hooks (immediate and preferred send time) now skip an order that already has an invitation row with status `error` or `failed_final`, not only `sent`/`scheduled`/`sending`. Before, every later status change (for example an ERP or fulfilment sync re-saving orders every hour) POSTed `/v1/invite/external` again and inserted a new row with a fresh retry budget, so a shop at its monthly invitation limit sent the same rejected invites every hour (`MAIL_LIMIT_EXCEED`). Retryable failures are still resent by the hourly retry cron; permanent rejections are not sent again.
 
+### Changed
+- **Default invitation type (KP-192):** New installs and unsaved settings default to **Shop Reviews Only**. Product and combined shop+product invites are opt-in so merchants without the product reviews package are not sent invites that fail with `FEATURE_NOT_PRODUCT_REVIEW`, and merchants are less likely to send product-only invites by mistake. Existing shops keep the invitation type saved in their settings.
+
 ## v1.4.7
 
 ### Fixed

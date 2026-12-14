@@ -226,7 +226,7 @@ class Kiyoh_Activator {
                 'send_time_enabled' => false,
                 'send_time' => '',
                 'send_weekdays' => array(),
-                'invitation_type' => 'shop_and_product',
+                'invitation_type' => 'shop_only',
                 'max_products' => 5,
                 'product_sort_order' => 'cart_order',
                 'language_auto' => true,

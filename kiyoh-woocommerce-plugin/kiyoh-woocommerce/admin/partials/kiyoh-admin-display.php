@@ -482,11 +482,11 @@ $callback_origin = class_exists('Kiyoh_Connect') ? Kiyoh_Connect::shop_origin(ho
                         </th>
                         <td>
                             <select id="invitation_type" name="kiyoh_woocommerce_settings[invitations][invitation_type]">
-                                <option value="shop_and_product" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_and_product', 'shop_and_product'); ?>><?php _e('Shop + Product Reviews', 'kiyoh-woocommerce'); ?></option>
-                                <option value="shop_only" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_and_product', 'shop_only'); ?>><?php _e('Shop Reviews Only', 'kiyoh-woocommerce'); ?></option>
-                                <option value="product_only" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_and_product', 'product_only'); ?>><?php _e('Product Reviews Only', 'kiyoh-woocommerce'); ?></option>
+                                <option value="shop_only" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_only', 'shop_only'); ?>><?php _e('Shop Reviews Only', 'kiyoh-woocommerce'); ?></option>
+                                <option value="shop_and_product" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_only', 'shop_and_product'); ?>><?php _e('Shop + Product Reviews', 'kiyoh-woocommerce'); ?></option>
+                                <option value="product_only" <?php selected(isset($settings['invitations']['invitation_type']) ? $settings['invitations']['invitation_type'] : 'shop_only', 'product_only'); ?>><?php _e('Product Reviews Only', 'kiyoh-woocommerce'); ?></option>
                             </select>
-                            <p class="description"><?php _e('Choose what type of reviews to request in invitations', 'kiyoh-woocommerce'); ?></p>
+                            <p class="description"><?php _e('Choose what type of reviews to request in invitations. Shop + Product and Product Reviews require the product reviews package on your Kiyoh account.', 'kiyoh-woocommerce'); ?></p>
                         </td>
                     </tr>
                     

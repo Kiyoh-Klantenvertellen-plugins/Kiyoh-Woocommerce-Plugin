@@ -39,6 +39,7 @@ Compatible with High-Performance Order Storage and the Cart and Checkout blocks.
 
 = 1.4.8 =
 * Order status changes no longer re-send an invitation for an order that already failed. Retryable failures are resent by the hourly retry only; permanent rejections such as MAIL_LIMIT_EXCEED or an opted-out email are not sent again.
+* The default invitation type is Shop Reviews Only for new installs (KP-192). Product and combined invites stay available in settings for accounts with the product reviews package.
 
 = 1.4.7 =
 * Product review sync starts with GET /v1/publication/product?updatedSince=..., then fetches reviews per productCode so incremental sync no longer aborts (KP-191).
